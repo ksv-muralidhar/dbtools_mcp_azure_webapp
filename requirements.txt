@@ -1,2 +1,4 @@
 fastmcp
 uvicorn
+python-dotenv
+sqlalchemy[mssql-python]
