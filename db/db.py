@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 import os
 import urllib
 from sqlalchemy.engine import URL
-
+from contextlib import contextmanager
 
 
 load_dotenv()
@@ -34,6 +34,7 @@ class Base(DeclarativeBase):
     pass
 
 
+@contextmanager
 def get_db():
     db: Session = SessionLocal()
     try:

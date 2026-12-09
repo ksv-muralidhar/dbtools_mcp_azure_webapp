@@ -21,7 +21,7 @@ def fetch_unique_values_in_columns(column_names: list[str], table_name: str):
     dict(column_name (str): unique_values (list[str]))
     '''
     restricted_column_names = ['id', 'Employees', 'company_name', 'Phone', 'Fax', 'Website', 'Company', 'Value']
-    db = next(get_db())
+    # db = next(get_db())
     result = dict()
     for column in column_names:
         if column:
@@ -31,7 +31,8 @@ def fetch_unique_values_in_columns(column_names: list[str], table_name: str):
                 # query = text(f'SELECT DISTINCT({column}) AS {column} FROM {table_name} ORDER BY {column} LIMIT 1000')
                 query = text(f'SELECT DISTINCT TOP 1000 [{column}] AS [{column}] FROM [{table_name}] ORDER BY [{column}]')
                 try:
-                    query_result = db.execute(query).mappings().fetchall()
+                    with get_db() as db:
+                        query_result = db.execute(query).mappings().fetchall()
                 except Exception as e:
                     result[column] = f"Failed to fetch unique values of {column} from table {table_name}. Reason: {e.args[0]}"
                 else:
@@ -55,7 +56,7 @@ def fetch_column_values_containing_search_string(column_name: str, table_name: s
     Returns:
     search_results (list[str])
     '''
-    db = next(get_db())
+    # db = next(get_db())
     if column_name:
         # query = text(f"SELECT DISTINCT({column_name}) FROM {table_name} WHERE LOWER({column_name}) REGEXP '(^|[^a-z0-9_]){search_string.lower()}([^a-z0-9_]|$)' ORDER BY {column_name}")
         query = text(f"""
@@ -71,7 +72,8 @@ def fetch_column_values_containing_search_string(column_name: str, table_name: s
                     ORDER BY {column_name}
                     """)
         try:
-            query_result = db.execute(query).mappings().fetchall()[:100]
+            with get_db() as db:
+                query_result = db.execute(query).mappings().fetchall()[:100]
         except Exception as e:
             return f"Failed to fetch values containing {search_string} from {column_name} from table {table_name}. Reason: {e.args[0]}"
         else:
@@ -99,10 +101,11 @@ def execute_sql_query_tool(query: str, limit: int=5):
         Returns:
         results (list[dict])
         '''
-    db = next(get_db())
+    # db = next(get_db())
     if query:
         try:
-            query_result = db.execute(text(query)).mappings().fetchall()[:limit]
+            with get_db() as db:
+                query_result = db.execute(text(query)).mappings().fetchall()[:limit]
             query_result = [dict(result) for result in query_result]
         except Exception as e:
             return f"Failed to execute the query. Reason: {e.args[0]}"
