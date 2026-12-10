@@ -41,7 +41,7 @@ def fetch_unique_values_in_columns(column_names: list[str], table_name: str):
 
 
 @mcp.tool
-def fetch_column_values_containing_search_string(column_name: str, table_name: str, search_string: str):
+def get_col_vals_having_srch_str(column_name: str, table_name: str, search_string: str):
     '''
     Returns sorted **Top 100** values from a DB table column containing the search_string.
     The results returned are case-insensitive.
